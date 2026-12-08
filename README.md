@@ -33,14 +33,14 @@ JWT, NelmioApiDocBundle, Docker, Gemini, Groq
 
 Модульный монолит: Hexagonal (порты и адаптеры), CQRS, слои в духе DDD.
 
-```
-CLI / HTTP API
-      ↓
-    Agent  →  LlmGateway  →  Gemini / Groq
-      ↓
- Инструменты
-      ↓
- Порты → Адаптеры → Модули CRM
+```mermaid
+flowchart TD
+    UI[CLI / HTTP API] --> Agent
+    Agent --> Gateway[LlmGateway] --> LLM[Gemini / Groq]
+    Agent --> Tools[Инструменты]
+    Tools --> Ports[Порты]
+    Ports --> Adapters[Адаптеры]
+    Adapters --> Modules[Модули CRM]
 ```
 
 ## Отказоустойчивость
