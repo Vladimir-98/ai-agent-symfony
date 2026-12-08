@@ -1,0 +1,67 @@
+parameters:
+    groq.model: '%env(GROQ_MODEL)%'
+    groq.api.key: '%env(GROQ_API_KEY)%'
+
+    gemini.model: '%env(GEMINI_MODEL)%'
+    gemini.api.key: '%env(GEMINI_API_KEY)%'
+    gemini.embedding.model: '%env(GEMINI_EMBEDDING_MODEL)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\LlmGateway\:
+        resource: '../'
+        exclude:
+            - '../config/'
+            - '../**/Exception/'
+
+    # Clients
+    App\LlmGateway\Llm\Gemini\GeminiClient:
+        arguments:
+            $apiKey: '%gemini.api.key%'
+            $model: '%gemini.model%'
+        tags:
+            - { name: 'app.llm_client', priority: 2 }
+
+    App\LlmGateway\Llm\OpenAi\OpenAiCompatibleClient:
+        arguments:
+            $httpClient: '@groq.client'
+            $rateLimiter: '@limiter.groq'
+            $provider: 'groq'
+            $apiKey: '%groq.api.key%'
+            $model: '%groq.model%'
+        tags:
+            - { name: 'app.llm_client', priority: 1 }
+
+    # FallBackClient
+    App\LlmGateway\Llm\FallbackLlmClient:
+        arguments: { $clients: !tagged_iterator 'app.llm_client' }
+
+    App\LlmGateway\Llm\LlmClientInterface:
+        alias: 'App\LlmGateway\Llm\FallbackLlmClient'
+
+    # Embeddings
+    App\LlmGateway\Embedding\Gemini\GeminiEmbeddingClient:
+        arguments:
+            $apiKey: '%gemini.api.key%'
+            $model: '%gemini.embedding.model%'
+            $dimensions: 768
+
+    App\LlmGateway\Llm\CostCalculator:
+        arguments:
+            $modelPricing:
+                gemini:
+                    model: '%gemini.model%'
+                    input: 0.30
+                    output: 2.50
+                groq:
+                    model: '%groq.model%'
+                    input: 0.15
+                    output: 0.60
+
+            $embeddingPricing:
+                gemini:
+                    model: '%gemini.embedding.model%'
+                    input: 0.20

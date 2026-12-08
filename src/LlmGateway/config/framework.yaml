@@ -1,0 +1,20 @@
+framework:
+    http_client:
+        scoped_clients:
+            gemini.client:
+                base_uri: 'https://generativelanguage.googleapis.com'
+                timeout: 30
+                max_duration: 60
+                retry_failed:
+                    max_retries: 1
+                    delay: 1000
+                    http_codes: [ 500, 502, 503 ]
+
+            groq.client:
+                base_uri: 'https://api.groq.com/openai/v1/'
+                timeout: 30
+                max_duration: 60
+                retry_failed:
+                    max_retries: 1
+                    delay: 1000
+                    http_codes: [ 500, 502, 503 ]

@@ -1,0 +1,15 @@
+parameters:
+    exceptions.user:
+        App\User\Domain\Exception\NotFoundException: { code: 404, hidden: false }
+        App\User\Domain\Exception\UserAlreadyExistsException: { code: 409, hidden: false }
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\User\:
+        resource: '../'
+        exclude:
+            - '../config/'
+            - '../**/Exception/'

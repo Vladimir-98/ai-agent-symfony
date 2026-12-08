@@ -1,0 +1,99 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: AI-Agent
+            description: API for crm-assistant
+            version: 1.0.0
+        security:
+            - Bearer: [ ]
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+        paths:
+            /api/v1/auth/login:
+                post:
+                    tags: [ Auth ]
+                    summary: Получение JWT-токена
+                    description: Аутентифицирует пользователя по email и паролю и возвращает пару токенов.
+                    security: [ ]
+                    requestBody:
+                        description: Учётные данные пользователя.
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [ email, password ]
+                                    properties:
+                                        email:
+                                            type: string
+                                            format: email
+                                            description: Email пользователя
+                                            example: user@example.com
+                                        password:
+                                            type: string
+                                            format: password
+                                            writeOnly: true
+                                            description: Пароль пользователя
+                                            example: your-password
+                    responses:
+                        '200':
+                            description: Токены успешно получены.
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        properties:
+                                            token:
+                                                type: string
+                                                description: JWT-токен доступа
+                                                example: eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...
+                                            refresh_token:
+                                                type: string
+                                                description: Токен для обновления пары токенов
+                                                example: def50200a1b2c3d4e5f6...
+                        '401':
+                            description: Неверные учётные данные.
+
+            /api/v1/auth/refresh:
+                post:
+                    tags: [ Auth ]
+                    summary: Обновление JWT-токена
+                    description: Возвращает новую пару токенов по действующему refresh-токену.
+                    security: [ ]
+                    requestBody:
+                        description: Токен обновления.
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [ refresh_token ]
+                                    properties:
+                                        refresh_token:
+                                            type: string
+                                            description: Действующий токен обновления
+                                            example: def50200a1b2c3d4e5f6...
+                    responses:
+                        '200':
+                            description: Новая пара токенов успешно получена.
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        properties:
+                                            token:
+                                                type: string
+                                                description: Новый JWT-токен доступа
+                                                example: eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9...
+                                            refresh_token:
+                                                type: string
+                                                description: Токен для следующего обновления
+                                                example: def50200f6e5d4c3b2a1...
+
+    areas:
+        path_patterns:
+            - ^/api/v1

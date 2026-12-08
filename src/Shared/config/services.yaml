@@ -1,0 +1,25 @@
+parameters:
+    exceptions.shared:
+        Symfony\Component\HttpKernel\Exception\BadRequestHttpException: { code: 400 }
+        Symfony\Component\Security\Core\Exception\AuthenticationException: { code: 401, hidden: true }
+        Symfony\Component\Security\Core\Exception\AccessDeniedException: { code: 403, hidden: true }
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Shared\:
+        resource: '../'
+        exclude:
+            - '../config/'
+            - '../**/Exception/'
+
+    # Все ошибки прокидываются в CompilerPass
+    App\Shared\Infrastructure\Http\Error\Exception\ExceptionRegistry: ~
+
+    # Middleware
+    unwrap_handler_failed:
+        class: App\Shared\Infrastructure\Adapter\In\Messenger\Middleware\UnwrapHandlerFailedMiddleware
+
+

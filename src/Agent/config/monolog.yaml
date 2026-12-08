@@ -1,0 +1,16 @@
+monolog:
+    channels:
+        - 'tool'
+        - 'trace'
+    handlers:
+        tool:
+            type: rotating_file
+            path: '%kernel.logs_dir%/tool.log'
+            level: info
+            channels: [ tool ]
+
+        trace:
+            type: rotating_file
+            path: '%kernel.logs_dir%/trace.log'
+            level: info
+            channels: [ trace ]

@@ -1,0 +1,11 @@
+framework:
+    rate_limiter:
+        gemini:
+            policy: 'sliding_window'
+            limit: '%env(int:GEMINI_REQUESTS_PER_MINUTE)%'
+            interval: '1 minute'
+
+        groq:
+            policy: 'sliding_window'
+            limit: '%env(int:GROQ_REQUESTS_PER_MINUTE)%'
+            interval: '1 minute'

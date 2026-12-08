@@ -1,0 +1,80 @@
+parameters:
+    exceptions.agent:
+        App\Agent\Domain\Exception\UserNotFoundException: { code: 404, hidden: false }
+        App\Agent\Domain\Exception\ClientNotFoundException: { code: 404, hidden: false }
+        App\Agent\Domain\Exception\SessionNotFoundException: { code: 404, hidden: false }
+        App\Agent\Domain\Exception\AgentRunNotFoundException: { code: 404, hidden: false }
+        App\Agent\Application\Exception\Knowledge\KnowledgeDirectoryNotFoundException: { code: 404, hidden: false }
+        App\Agent\Application\Exception\Runtime\AgentRuntimeException: { code: 503, hidden: false }
+
+    # Guard params
+    agent.max_seconds: 60
+    agent.max_iterations: 8
+    agent.kill_switch: '%env(bool:AGENT_KILL_SWITCH)%'
+
+    # Compress Chat
+    app.chat.keep_last: 6             # сколько последних оставляем дословно
+    app.chat.compress_threshold: 14   # сжимаем, когда несжатых сообщений больше
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Agent\:
+        resource: '../'
+        exclude:
+            - '../config/'
+            - '../**/Exception/'
+
+    # Agent Tools
+    App\Agent\Application\Tool\GetTime\GetCurrentTimeTool:
+        tags:
+            - 'app.agent_tool'
+
+    App\Agent\Application\Tool\SearchProperties\SearchPropertiesTool:
+        tags:
+            - 'app.agent_tool'
+
+    App\Agent\Application\Tool\GetProperty\GetPropertyTool:
+        tags:
+            - 'app.agent_tool'
+
+    App\Agent\Application\Tool\SearchKnowledge\SearchKnowledgeBaseTool:
+        tags:
+            - 'app.agent_tool'
+
+    App\Agent\Application\Tool\DraftOrder\DraftOrderTool:
+        tags:
+            - 'app.agent_tool'
+
+    App\Agent\Application\Tool\ToolRegistry:
+        arguments:
+            $tools: !tagged_iterator 'app.agent_tool'
+
+    # Guards (чем больше priority, тем раньше запуск)
+    App\Agent\Application\Guard\KillSwitch\KillSwitchGuard:
+        arguments:
+            $enabled: '%agent.kill_switch%'
+        tags:
+            - { name: 'app.agent_guard', priority: 4 }
+
+    App\Agent\Application\Guard\Iteration\IterationGuard:
+        arguments:
+            $maxIterations: '%agent.max_iterations%'
+        tags:
+            - { name: 'app.agent_guard', priority: 3 }
+
+    App\Agent\Application\Guard\Time\TimeGuard:
+        arguments:
+            $maxSeconds: '%agent.max_seconds%'
+        tags:
+            - { name: 'app.agent_guard', priority: 2 }
+
+    App\Agent\Application\Guard\Budget\UserBudgetGuard:
+        tags:
+            - { name: 'app.agent_guard', priority: 1 }
+
+    App\Agent\Application\Guard\GuardRegistry:
+        arguments:
+            $guards: !tagged_iterator 'app.agent_guard'

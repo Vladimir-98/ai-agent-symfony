@@ -1,0 +1,27 @@
+framework:
+    workflows:
+        order:
+            type: state_machine
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: method
+                property: status
+            supports:
+                - App\Order\Domain\Entity\Order
+            initial_marking: new
+            places:
+                - new
+                - in_progress
+                - completed
+                - cancelled
+            transitions:
+                start:
+                    from: new
+                    to: in_progress
+                complete:
+                    from: in_progress
+                    to: completed
+                cancel:
+                    from: [ new, in_progress ]
+                    to: cancelled

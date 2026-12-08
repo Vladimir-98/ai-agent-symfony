@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\PendingAction\Infrastructure\Http\Api\Reject\v1;
+
+use App\PendingAction\Application\UseCase\Command\Reject\RejectPendingActionCommand;
+use App\PendingAction\Infrastructure\Http\Api\Reject\v1\In\Request;
+use App\Shared\Application\Port\In\Messenger\TransactionBusInterface;
+use App\User\Infrastructure\Security\AuthenticatedUserProvider;
+
+final readonly class Manager
+{
+    public function __construct(
+        private AuthenticatedUserProvider $authenticatedUserProvider,
+        private TransactionBusInterface $transactionBus
+    )
+    {
+    }
+
+    public function reject(Request $request): void
+    {
+        $user = $this->authenticatedUserProvider->get();
+
+        $this->transactionBus->dispatch(
+            new RejectPendingActionCommand(
+                id: $request->id,
+                userUuid: $user->uuid,
+                isAdmin: $user->isAdmin,
+            )
+        );
+    }
+}

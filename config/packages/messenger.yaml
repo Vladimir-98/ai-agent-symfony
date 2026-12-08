@@ -1,0 +1,33 @@
+framework:
+    messenger:
+        failure_transport: failed
+        default_bus: command.bus
+        buses:
+            command.bus:
+                middleware:
+                    - unwrap_handler_failed
+
+            query.bus:
+                middleware:
+                    - unwrap_handler_failed
+
+            transaction.bus:
+                middleware:
+                    - unwrap_handler_failed
+                    - doctrine_transaction
+
+        transports:
+            failed: 'doctrine://default?queue_name=failed'
+            sync: 'sync://'
+
+        routing:
+            # Route your messages to the transports
+            # 'App\Message\YourMessage': async
+
+# when@test:
+#    framework:
+#        messenger:
+#            transports:
+#                # replace with your transport name here (e.g., my_transport: 'in-memory://')
+#                # For more Messenger testing tools, see https://github.com/zenstruck/messenger-test
+#                async: 'in-memory://'

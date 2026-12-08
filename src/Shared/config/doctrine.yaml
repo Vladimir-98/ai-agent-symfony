@@ -1,0 +1,7 @@
+doctrine:
+    dbal:
+        types:
+            App\Shared\Infrastructure\Doctrine\Type\User\UserIdType: App\Shared\Infrastructure\Doctrine\Type\User\UserIdType
+            App\Shared\Infrastructure\Doctrine\Type\Client\ClientIdType: App\Shared\Infrastructure\Doctrine\Type\Client\ClientIdType
+            App\Shared\Infrastructure\Doctrine\Type\Session\SessionIdType: App\Shared\Infrastructure\Doctrine\Type\Session\SessionIdType
+            App\Shared\Infrastructure\Doctrine\Type\AgentRun\AgentRunIdType: App\Shared\Infrastructure\Doctrine\Type\AgentRun\AgentRunIdType

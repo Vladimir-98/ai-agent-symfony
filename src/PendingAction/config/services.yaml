@@ -1,0 +1,19 @@
+parameters:
+    exceptions.pending_action:
+        App\PendingAction\Domain\Exception\NotFoundException: { code: 404, hidden: false }
+        App\PendingAction\Domain\Exception\ClientNotFoundException: { code: 404, hidden: false }
+        App\PendingAction\Domain\Exception\SessionNotFoundException: { code: 404, hidden: false }
+        App\PendingAction\Domain\Exception\NotProcessableException: { code: 409, hidden: false }
+        App\PendingAction\Domain\Exception\EmptySummaryException: { code: 422, hidden: false }
+        App\PendingAction\Domain\Exception\PropertiesNotFoundException: { code: 422, hidden: false }
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\PendingAction\:
+        resource: '../'
+        exclude:
+            - '../config/'
+            - '../**/Exception/'
